@@ -1,0 +1,25 @@
+services:
+  robofetz:
+    image: robofetz:latest
+    user: arc
+    build:
+      context: .
+      args:
+        TORCH_CUDA_ARCH_LIST: 8.6 # enter target GPUs compute capability here
+        USER_ID: 1000 # enter host user/group id to save headache due to file permissions
+        GROUP_ID: 1000
+    privileged: true
+    volumes:
+      - .:/home/projects/robofetz
+    network_mode: "host"
+    environment:
+      - DISPLAY=$DISPLAY
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1 # alternatively, use `count: all` for all GPUs
+              capabilities: [gpu]
+    profiles:
+      - robofetz
