@@ -35,8 +35,8 @@ def click_callback(event,x,y,flags,param):
 
 
 if __name__ == '__main__':
-    in_dir = "./testdata/test_1_short/"
-    out_dir = "./testdata/test_1_output/"
+    in_dir = "./testdata/2025_short/"
+    out_dir = "./testdata/2025_output/"
     max_frames = 2500
 
     checkpoint = "../../pyModules/edgeTAM/checkpoints/edgetam.pt"
@@ -45,7 +45,7 @@ if __name__ == '__main__':
 
     # create "video"/list of frames
     predictor = build_sam2_video_predictor(model_cfg, checkpoint, device=device)
-    inference_state = predictor.init_state(video_path=in_dir, offload_video_to_cpu=True, async_loading_frames=False) #, offload_state_to_cpu=True)
+    inference_state = predictor.init_state(video_path=in_dir, offload_video_to_cpu=True, offload_state_to_cpu=True, async_loading_frames=False)
 
     #frames = {}
     #frame_idx = 0
@@ -58,7 +58,7 @@ if __name__ == '__main__':
     cv2.namedWindow('edgeTAM tracker', cv2.WINDOW_GUI_NORMAL)
     cv2.setMouseCallback('edgeTAM tracker', click_callback)
 
-    with torch.inference_mode(), torch.autocast("cuda", dtype=torch.bfloat16):
+    with (torch.inference_mode(), torch.autocast("cuda", dtype=torch.bfloat16)):
 
         # determine prompts
         frame_pil = Image.open(in_dir + '00000.jpg')
@@ -92,18 +92,22 @@ if __name__ == '__main__':
 
         # test: fuck with the inference state manually
         # images need to be scaled to 1024x1024 (see edgeTAM config)
-        new_images = torch.zeros(250, 3, 1024, 1024, dtype=torch.float32)
-        new_paths = ("./testdata/test_1/" + str(idx).zfill(5) + '.jpg' for idx in range(250, 500))
+        new_images = torch.zeros(500, 3, 1024, 1024, dtype=torch.float32)
+        new_paths = ("./testdata/2025/" + str(idx).zfill(5) + '.jpg' for idx in range(500, 1000))
         for n, img_path in enumerate(tqdm(new_paths, desc="frame loading (JPEG)")):
             new_images[n], video_height, video_width = _load_img_as_tensor(img_path, 1024)
         # images need to be normalized (according to empirical default values from source code)
         new_images -= torch.tensor([0.485, 0.456, 0.406], dtype=torch.float32)[:, None, None]
         new_images /= torch.tensor([0.229, 0.224, 0.225], dtype=torch.float32)[:, None, None]
         # add to inference state and try propagating
-        inference_state["num_frames"] = 500
-        inference_state["images"] = torch.cat((inference_state["images"], new_images))
+        inference_state["num_frames"] = 1000
+        #inference_state["images"] = torch.cat((inference_state["images"], new_images))
+        inference_state["images"] = [None]*500
+        for img in new_images:
+            #print(img)
+            inference_state["images"].append(img)
         results_new = {}
-        for out_frame_idx, out_obj_ids, out_mask_logits in predictor.propagate_in_video(inference_state, start_frame_idx=250):
+        for out_frame_idx, out_obj_ids, out_mask_logits in predictor.propagate_in_video(inference_state, start_frame_idx=500):
             results_new[out_frame_idx] = {
                 out_obj_id: (out_mask_logits[i] > 0.0).cpu().numpy()
                 for i, out_obj_id in enumerate(out_obj_ids)
@@ -113,16 +117,17 @@ if __name__ == '__main__':
         # --> possible to replace image in list with None after frame has been processed?
         # might be able to actively de-allocate old masks on GPU as well?
 
-        print(results_new)
+        # merge result dicts
+        results = results | results_new
+        print(results)
 
         print("writing masks to files...")
         for idx in range(0, inference_state["num_frames"]):
-            try: # due to test setup
-                masked = cv2.imread(in_dir + str(idx).zfill(5) + '.jpg')
-                masked[:, :, 2] = np.where(results[idx][1], 255, masked[:, :, 2])  # take masks of obj 1 in current frame
-            except FileNotFoundError:
-                masked = cv2.imread("./testdata/test_1/" + str(idx).zfill(5) + '.jpg')
-                masked[:, :, 2] = np.where(results_new[idx][1], 255, masked[:, :, 2])  # take masks of obj 1 in current frame
+            # cv2 doesnt throw exception on invalid path, so do this instead of "except..."
+            masked = cv2.imread(in_dir + str(idx).zfill(5) + '.jpg')
+            if masked is None:
+                masked = cv2.imread("./testdata/2025/" + str(idx).zfill(5) + '.jpg')
+            masked[:, :, 2] = np.where(results[idx][1], 255, masked[:, :, 2])  # take masks of obj 1 in current frame
 
             cv2.imwrite(out_dir + str(idx).zfill(5) + '.jpg', masked)
 

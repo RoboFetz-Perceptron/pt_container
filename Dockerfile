@@ -32,20 +32,21 @@ RUN pip install -r /home/shared/requirements_additional.txt
 # delete temporary files before volume gets mounted
 RUN rm /home/shared/requirements_base.txt /home/shared/requirements_additional.txt
 
-ENV PYTHONPATH="/home/pyModules:${PYTHONPATH}"
+ENV PYTHONPATH="/home/pyModules2"
+# ENV PYTHONPATH="/home/pyModules2:${PYTHONPATH}" # appending more correct, but causes warning bc PYTHONPATH empty
 
-# user management, TODO: Move up in file, pass in user argument
+# user management
 ARG USER_ID
 ARG GROUP_ID
-ARG USERNAME=arc
+ARG USERNAME
 RUN groupadd --gid $GROUP_ID $USERNAME
 RUN useradd --uid $USER_ID --gid $GROUP_ID -m $USERNAME
-RUN apt-get update && apt-get install -y sudo
+RUN apt-get update && apt-get install -y sudo # this should go all the way at the top
 RUN echo $USERNAME ALL=\(root\) NOPASSWD:ALL > /etc/sudoers.d/$USERNAME
 RUN chmod 0440 /etc/sudoers.d/$USERNAME
 RUN usermod -a -G dialout $USERNAME
 RUN usermod -a -G tty $USERNAME
 RUN usermod -a -G video $USERNAME
 
-
+WORKDIR /home/projects/robofetz
 CMD ["/bin/bash", "-l"]

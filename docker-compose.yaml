@@ -1,13 +1,14 @@
 services:
   robofetz:
     image: robofetz:latest
-    user: arc
+    user: ${USERNAME}
     build:
       context: .
       args:
         TORCH_CUDA_ARCH_LIST: 8.6 # enter target GPUs compute capability here
-        USER_ID: 1000 # enter host user/group id to save headache due to file permissions
-        GROUP_ID: 1000
+        USERNAME: ${USERNAME}
+        USER_ID: "1000" # set these to own values if there are permission issues, TODO: automatically do this
+        GROUP_ID: "1000"
     privileged: true
     volumes:
       - .:/home/projects/robofetz
