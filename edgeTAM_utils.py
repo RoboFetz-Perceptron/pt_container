@@ -1,5 +1,6 @@
 import numpy as np
 import torch
+import cv2
 import matplotlib.pyplot as plt
 
 
@@ -28,6 +29,26 @@ def init_torch():
         )
     return device
 
+def pick_prompt(img):
+    in_points = []
+    in_labels = []
+    def click_callback(event, x, y, flags, param):
+        if event == cv2.EVENT_LBUTTONDOWN:
+            in_points.append([x, y])
+            in_labels.append(1)
+            #cv2.circle(img, (x, y), 2, (0, 255, 0), -1)
+        if event == cv2.EVENT_RBUTTONDOWN:
+            in_points.append([x, y])
+            in_labels.append(0)
+            #cv2.circle(img, (x, y), 2, (0, 0, 255), -1)
+        if event == cv2.EVENT_MBUTTONDOWN:
+            in_points.pop(len(in_points) - 1)
+            in_labels.pop(len(in_labels) - 1)
+    cv2.namedWindow('edgeTAM tracker', cv2.WINDOW_GUI_NORMAL)
+    cv2.setMouseCallback('edgeTAM tracker', click_callback)
+    cv2.imshow("edgeTAM tracker", img)
+    cv2.waitKey(0)
+    return in_points, in_labels
 
 def show_mask(mask, ax, random_color=False, borders = True):
     if random_color:
