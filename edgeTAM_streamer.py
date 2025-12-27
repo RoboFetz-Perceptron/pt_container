@@ -122,15 +122,12 @@ class TamStreamer:
         with self.in_mutex:
             while len(batch_frames) < batch_size and len(self.input_buffer) > 0:
                 curr_frame = self.input_buffer.popleft()
-                if curr_frame.in_time >= time.time()-stale_latency: # select if recent
-                    batch_frames.append(curr_frame)
-                    last_accepted_time = time.time()
-                elif curr_frame.in_time - last_accepted_time > catch_up_latency: # select if required for "catching up" to recent frames
-                    batch_frames.append(curr_frame)
-                    last_accepted_time = time.time()
-                elif len(curr_frame.prompts) == 0: # select if there is a prompt for the frame
-                    batch_frames.append(curr_frame)
-                    last_accepted_time = time.time()
+                if len(curr_frame.prompts) == 0: # only discard frames without associated prompts
+                    if curr_frame.in_time - last_accepted_time < catch_up_latency: # not needed for catching up
+                        if time.time() - curr_frame.in_time >= stale_latency:  # frame is stale
+                            continue
+                batch_frames.append(curr_frame)
+                last_accepted_time = time.time()
 
         if len(batch_frames) == 0: # nothing to do
             return False
