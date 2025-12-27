@@ -29,7 +29,7 @@ def init_torch():
         )
     return device
 
-def pick_prompt(img):
+def pick_prompt(img, winname: str = "pick_prompt"):
     in_points = []
     in_labels = []
     def click_callback(event, x, y, flags, param):
@@ -44,10 +44,11 @@ def pick_prompt(img):
         if event == cv2.EVENT_MBUTTONDOWN:
             in_points.pop(len(in_points) - 1)
             in_labels.pop(len(in_labels) - 1)
-    cv2.namedWindow('edgeTAM tracker', cv2.WINDOW_GUI_NORMAL)
-    cv2.setMouseCallback('edgeTAM tracker', click_callback)
-    cv2.imshow("edgeTAM tracker", img)
+    cv2.namedWindow(winname, cv2.WINDOW_GUI_NORMAL)
+    cv2.setMouseCallback(winname, click_callback)
+    cv2.imshow(winname, img)
     cv2.waitKey(0)
+    cv2.destroyWindow(winname)
     return in_points, in_labels
 
 def show_mask(mask, ax, random_color=False, borders = True):
