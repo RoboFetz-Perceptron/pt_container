@@ -48,5 +48,8 @@ RUN usermod -a -G dialout $USERNAME
 RUN usermod -a -G tty $USERNAME
 RUN usermod -a -G video $USERNAME
 
+# supress excessive progress bars of edgeTAM
+ENV TQDM_DISABLE=True
+
 WORKDIR /home/projects/robofetz
 CMD ["/bin/bash", "-l"]

@@ -1,7 +1,7 @@
 import copy
 import threading
 from collections import OrderedDict, deque
-from typing import NamedTuple
+from typing import NamedTuple, Callable
 
 import numpy as np
 import torch
@@ -11,22 +11,20 @@ import time
 
 from sam2.build_sam import build_sam2_video_predictor
 
+from edgeTAM_utils import init_torch
+
 
 class Prompt(NamedTuple):
     obj_id: int
     points: list[int]
     labels: list[int]
-    #box: TODO
-
-#class InputFrame(NamedTuple):
-#    image: np.ndarray
-#    prompt: Prompt
+    box: np.ndarray
 
 class InputFrame(NamedTuple): # for internal use!
     buf_idx: int # index of this frame in the input buffer
     in_time: float # time at which frame was received
     image: np.ndarray
-    prompts: list[Prompt] # optional prompts for acquiring objects/refining masks
+    prompts: list[Prompt] | None # optional prompts for acquiring objects/refining masks
 
 class OutputFrame(NamedTuple):
     buf_idx: int
@@ -36,32 +34,21 @@ class OutputFrame(NamedTuple):
 
 
 class TamStreamer:
-
     vid_predictor = None
     vid_infer_state = {} # for easy access
-
-    # input buffer
     input_buffer = deque()
-    registered_frames = 0
-
-    # output buffer
-    output_buffer = deque()
-    processed_frames = 0
-
-    # communication with inference thread
+    registered_frames = 0 # frames read into input buffer
+    processed_frames = 0 # frames processed by EdgeTAM and written into output buffer
+    latest_output_frame = None
+    output_frame_callback = None
+    # inference thread communication
     inf_thread = None
     inf_thread_continue = False
     in_mutex = threading.Lock()
     out_mutex = threading.Lock()
 
     def __init__(self, model_path: str = "models/edgetam.pt", config_path: str = "configs/edgetam.yaml", device: str = "cuda"):
-
-    #def prepare_streamer(self, model_path: str = "models/edgetam.pt", config_path: str = "configs/edgetam.yaml",
-    #                        working_dir: str = "working_dir/", device: str = "cuda"):
-
-        # load model
-        self.vid_predictor = build_sam2_video_predictor(config_path, model_path, device=device)
-
+        self.vid_predictor = build_sam2_video_predictor(config_path, model_path, device=device) # load model
         # create (most of) the inference state
         self.vid_infer_state = {"device": device, "offload_video_to_cpu": True, "offload_state_to_cpu": True,
                                 "storage_device": torch.device("cpu"), "constants": {},
@@ -96,13 +83,15 @@ class TamStreamer:
                 frame_idx=0,
                 obj_id=prompt.obj_id,
                 points=prompt.points,
-                labels=prompt.labels
-                # boxes=prompt["box"], # TODO: allow initialization with box prompt
+                labels=prompt.labels,
+                box=prompt.box
             )
         self.processed_frames = -1 # to ensure first frame with id 0 gets processed on first call to inference_step()
 
 
-    def buffer_input(self, image: np.ndarray, prompts: list[Prompt]):
+    def buffer_input(self, image: np.ndarray, prompts: list[Prompt] | None = None):
+        if prompts is None: # syntactic sugar
+            prompts = []
         with self.in_mutex:
             buf_idx = self.registered_frames + 1
             curr_time = time.time()
@@ -134,13 +123,10 @@ class TamStreamer:
 
         # manipulate inference state to include selected frames
         self.vid_infer_state["num_frames"] += len(batch_frames)
-        #self.vid_infer_state["images"] = [None] * self.processed_frames
         for frame in batch_frames:
             self.vid_infer_state["images"].append(self.to_tam_img(frame.image))
-        #print(len(self.vid_infer_state["images"]))
-        # TODO: DEALLOCATE OLD IMAGES
-        #self.vid_infer_state["images"][0:self.processed_frames] = [None]
-        #print(len(self.vid_infer_state["images"]))
+        if self.processed_frames >= 1: # start deallocating old frames as soon as possible
+            self.vid_infer_state["images"][0:self.processed_frames] = [None]*self.processed_frames
 
         # add prompts from input frames to inference frames
         tam_start_idx = self.processed_frames + 1 # TAM-indices start from idx of first unprocessed frame
@@ -156,30 +142,36 @@ class TamStreamer:
                 )
 
         # run inference and register resulting masks, link them to the in_buffer frames they were generated from
+        out_frames = []
         tam_results = self.vid_predictor.propagate_in_video(self.vid_infer_state, tam_start_idx)
         with self.out_mutex:
             for buffer_in_frame, tam_result in zip(batch_frames, tam_results):
                 # tam_result :=  [tam_out_idx, out_obj_ids, out_mask_logits]
                 masks = {out_obj_id: (tam_result[2][i] > 0.0).cpu().numpy().squeeze() for i, out_obj_id in enumerate(tam_result[1])}
                 out_frame = OutputFrame(buffer_in_frame.buf_idx, buffer_in_frame.in_time, time.time(), masks)
-                self.output_buffer.append(out_frame)
+                out_frames.append(out_frame)
+                self.latest_output_frame = out_frame
             self.processed_frames += len(batch_frames)
+
+        # execute registered callback
+        if self.output_frame_callback is not None:
+            self.output_frame_callback(out_frames)
         return True
 
 
     def async_inference(self, poll_rate: float = 0.05, batch_size: int = 10, stale_latency: float = 0.1, catch_up_latency: float = 0.5):
         # spawn new thread that continously runs inference_step (with a max. polling rate) and manages the output buffer
         def inference_loop(poll_rate: float = 0.05):
-            with torch.autocast("cuda", dtype=torch.bfloat16): # TODO: better solution that cares about system capabilities
-                while self.inf_thread_continue:
-                    if not self.inference_step(batch_size, stale_latency, catch_up_latency):
-                        time.sleep(poll_rate) # dont busy-wait if there is nothing to do
-
-                # TODO output buffer
-
-        self.inf_thread_continue = True
-        self.inf_thread = threading.Thread(target=inference_loop, args=(poll_rate,), kwargs={})
-        self.inf_thread.start()
+            init_torch() # torch/cuda settings are set on a per-thread basis, this thread needs to be configured
+            while self.inf_thread_continue:
+                if not self.inference_step(batch_size, stale_latency, catch_up_latency):
+                    time.sleep(poll_rate) # dont busy-wait if there is nothing to do
+        if self.inf_thread is None:
+            self.inf_thread_continue = True
+            self.inf_thread = threading.Thread(target=inference_loop, args=(poll_rate,), kwargs={})
+            self.inf_thread.start()
+        else:
+            RuntimeError(f"There is already an inference thread running")
 
 
     def stop_inference(self):
@@ -192,11 +184,15 @@ class TamStreamer:
 
     def poll_output(self):
         with self.out_mutex:
-            if len(self.output_buffer) > 0:
-                out = self.output_buffer[-1] # save returned masks from de-allocation
+            if self.latest_output_frame is not None:
+                out = self.latest_output_frame # save returned masks from de-allocation
                 return OutputFrame(out.buf_idx, out.in_time, out.out_time, copy.deepcopy(out.masks))
             else:
                 return None
+
+
+    def register_output_callback(self, callback: Callable[[list[OutputFrame]], None]):
+        self.output_frame_callback = callback
 
 
     # convert np image (uint8 or float32) to float32 pytorch tensor scaled and normalized for edgeTAM

@@ -15,7 +15,7 @@ def init_torch():
     print(f"using device: {device}")
 
     if device.type == "cuda":
-        # use bfloat16 for the entire notebook
+        # use bfloat16 until further notice
         torch.autocast("cuda", dtype=torch.bfloat16).__enter__()  # sus
         # turn on tfloat32 for Ampere GPUs (https://pytorch.org/docs/stable/notes/cuda.html#tensorfloat-32-tf32-on-ampere-devices)
         if torch.cuda.get_device_properties(0).major >= 8:
@@ -29,27 +29,40 @@ def init_torch():
         )
     return device
 
-def pick_prompt(img, winname: str = "pick_prompt"):
+
+def pick_prompt(image, winname: str = "pick_prompt"):
     in_points = []
     in_labels = []
+    box_init = None
+    in_box = None
+    img = image.copy() # local copy for annotations
     def click_callback(event, x, y, flags, param):
+        nonlocal in_points, in_labels, box_init, in_box
         if event == cv2.EVENT_LBUTTONDOWN:
             in_points.append([x, y])
             in_labels.append(1)
-            #cv2.circle(img, (x, y), 2, (0, 255, 0), -1)
+            cv2.circle(img, (x, y), 2, (0, 255, 0), -1)
         if event == cv2.EVENT_RBUTTONDOWN:
             in_points.append([x, y])
             in_labels.append(0)
-            #cv2.circle(img, (x, y), 2, (0, 0, 255), -1)
+            cv2.circle(img, (x, y), 2, (0, 0, 255), -1)
         if event == cv2.EVENT_MBUTTONDOWN:
-            in_points.pop(len(in_points) - 1)
-            in_labels.pop(len(in_labels) - 1)
+            if box_init is None:
+                box_init = [x, y]
+            else:
+                in_box = np.array([min(box_init[0], x), min(box_init[1], y), max(box_init[0], x), max(box_init[1], y)])
+                cv2.rectangle(img, [in_box[0], in_box[1]], [in_box[2], in_box[3]], [0, 255, 0], 2)
+
     cv2.namedWindow(winname, cv2.WINDOW_GUI_NORMAL)
     cv2.setMouseCallback(winname, click_callback)
-    cv2.imshow(winname, img)
-    cv2.waitKey(0)
+    done = False
+    while not done:
+        cv2.imshow(winname, img)
+        if cv2.waitKey(100) == 32: # wait for spacebar
+            done = True
     cv2.destroyWindow(winname)
-    return in_points, in_labels
+    return in_points, in_labels, in_box
+
 
 def show_mask(mask, ax, random_color=False, borders = True):
     if random_color:
