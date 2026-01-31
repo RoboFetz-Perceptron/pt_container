@@ -11,7 +11,7 @@ services:
         GROUP_ID: "1000"
     privileged: true
     volumes:
-      - .:/home/projects/robofetz
+      - ..:/home/projects/robofetz
     network_mode: "host"
     environment:
       - DISPLAY=$DISPLAY

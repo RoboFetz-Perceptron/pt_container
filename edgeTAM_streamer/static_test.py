@@ -32,8 +32,8 @@ def click_callback(event,x,y,flags,param):
 
 
 if __name__ == '__main__':
-    in_dir = "./testdata/test_1/"
-    out_dir = "./testdata/test_1_output/"
+    in_dir = "testdata/test_1/"
+    out_dir = "testdata/test_1_output/"
     max_frames = 2500
 
     checkpoint = "../../pyModules/edgeTAM/checkpoints/edgetam.pt"

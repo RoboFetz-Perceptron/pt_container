@@ -7,8 +7,8 @@ import cv2
 import edgeTAM_streamer
 from edgeTAM_utils import init_torch, pick_prompt
 
-in_dir = "./testdata/2025/"
-out_dir = "./testdata/2025_output/"
+in_dir = "testdata/2025/"
+out_dir = "testdata/2025_output/"
 
 threads_running = True
 mutex_in = Lock()

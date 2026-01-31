@@ -19,8 +19,8 @@ RUN export ROS_APT_SOURCE_VERSION=$(curl -s https://api.github.com/repos/ros-inf
 RUN dpkg -i /tmp/ros2-apt-source.deb
 
 # pass dependency lists to file system ahead of mounting volume
-COPY apt_deps.txt /home/shared/apt_deps.txt
-COPY pip_deps.txt /home/shared/pip_deps.txt
+COPY ../apt_deps.txt /home/shared/apt_deps.txt
+COPY ../pip_deps.txt /home/shared/pip_deps.txt
 
 # Install necessary apt packages and python packages
 RUN export DEBIAN_FRONTEND=noninteractive && apt-get update && xargs apt-get install -y < /home/shared/apt_deps.txt
