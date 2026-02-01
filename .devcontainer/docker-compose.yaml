@@ -1,5 +1,7 @@
+name: robofetz
+
 services:
-  robofetz:
+  interactive:
     image: robofetz:latest
     user: ${USERNAME}
     build:
@@ -7,11 +9,11 @@ services:
       args:
         TORCH_CUDA_ARCH_LIST: 8.6 # enter target GPUs compute capability here
         USERNAME: ${USERNAME}
-        USER_ID: "1000" # set these to own values if there are permission issues, TODO: automatically do this
+        USER_ID: "1000" # set these to own values if there are permission issues, TODO: automate this
         GROUP_ID: "1000"
     privileged: true
     volumes:
-      - ..:/home/projects/robofetz
+      - ..:/home/${USERNAME}/projects/robofetz
     network_mode: "host"
     environment:
       - DISPLAY=$DISPLAY
@@ -22,5 +24,9 @@ services:
             - driver: nvidia
               count: 1 # alternatively, use `count: all` for all GPUs
               capabilities: [gpu]
-    #profiles:
-    #  - robofetz
+    # entrypoint set in Dockerfile
+    
+  uninteractive:
+    extends:
+      service: interactive
+    entrypoint: [ "sleep", "infinity" ]

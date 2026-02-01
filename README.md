@@ -1,14 +1,17 @@
 # Root repository for autonomous operation of Perceptron
 
 ## Setup
-1. Build container with  `docker-compose build robofetz`
-2. Grab a coffee, this will take a while
-3. Start container/service with `docker-compose run --rm robofetz`
-4. Enjoy!
+Enter `.devcontainer`-directory and build container with `make build` or directly running `docker compose build interactive` (this will take a while)
 
-You can also open this repo in vscode and start a devcontainer for development !!! currently not working :( !!!
+## Usage
+`make attach` is available for both ways of launching a container (make sure there is only one robofetz container running at the same time!).
+
+### VSCode Devcontainer
+VSCode devcontainer configuration is available, use ctrl+shift+p to open in container.
+
+### Standalone
+Makefile target `create_container` creates an interactive container from the built image.
 
 ## TODOs
 1. split edgeTAM_streamer and ROS path planner off into own packages
-2. move dock
-3. create docker compose service for actual match?
+2. create docker compose service for actual match?

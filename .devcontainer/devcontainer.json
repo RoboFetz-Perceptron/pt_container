@@ -1,15 +1,11 @@
 {
     "name": "Robofetz Perceptron",
     "dockerComposeFile": "./docker-compose.yaml",
-    "service": "robofetz",
-    "workspaceFolder": "/home/projects/robofetz",
+    "service": "uninteractive", // starts container uninteractively, then attaches to it
+    "runArgs": ["--name", "uninteractive"],
+    "workspaceFolder": "/home/${localEnv:USERNAME}/projects/robofetz",
+    "postCreateCommand": "printf '\n   ****   Welcome to your Robofetz devcontainer   ****\n\n\n'",
 
-    // Set *default* container specific settings.json values on container create.
-    //"settings": {
-    //    "terminal.integrated.shell.linux": "/bin/bash"
-    //},
-
-    // Add the IDs of extensions you want installed when the container is created.
     "extensions": [
         "ms-vscode.cpptools",
         "ms-vscode.cpptools-themes",
@@ -19,7 +15,5 @@
         "ms-azuretools.vscode-docker",
         "ms-python.python",
         "xaver.clang-format"
-    ],
-
-    "postCreateCommand": "printf '\n   ****   Welcome to your Robofetz devcontainer   ****\n\n\n'"
+    ]
 }

@@ -62,7 +62,7 @@ RUN usermod -a -G tty $USERNAME
 RUN usermod -a -G video $USERNAME
 
 # automatically source ros2 installation
-RUN echo $'\nsource /opt/ros/jazzy/install/local_setup.bash' >> /home/$USERNAME/.bashrc
+RUN echo '\nsource /opt/ros/jazzy/install/local_setup.bash' >> /home/$USERNAME/.bashrc
 
 # supress excessive progress bars of edgeTAM
 ENV TQDM_DISABLE=True
