@@ -13,5 +13,4 @@ VSCode devcontainer configuration is available, use ctrl+shift+p to open in cont
 Makefile target `create_container` creates an interactive container from the built image.
 
 ## TODOs
-1. split edgeTAM_streamer and ROS path planner off into own packages
-2. create docker compose service for actual match?
+1. create docker compose service for actual match?

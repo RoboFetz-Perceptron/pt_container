@@ -1,5 +1,6 @@
-edgeTAM_streamer/testdata/
 .venv
 .idea/
 .vscode
 __pycache__/
+ws00/
+ws01/
