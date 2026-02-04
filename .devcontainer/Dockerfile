@@ -61,8 +61,9 @@ RUN usermod -a -G dialout $USERNAME
 RUN usermod -a -G tty $USERNAME
 RUN usermod -a -G video $USERNAME
 
-# automatically source ros2 installation
-RUN echo '\nsource /opt/ros/jazzy/install/local_setup.bash' >> /home/$USERNAME/.bashrc
+# automatically source ros2 installation as well as local workspaces (if available)
+RUN echo '\nsource /opt/ros/jazzy/install/setup.bash' >> /home/$USERNAME/.bashrc
+#RUN echo '\nsource ./ws00/install/setup.bash ./ws01/install/setup.bash ./ws02/install/setup.bash 2> /dev/null' >> /home/$USERNAME/.bashrc # TODO: these need to be absolute paths!
 
 # supress excessive progress bars of edgeTAM
 ENV TQDM_DISABLE=True

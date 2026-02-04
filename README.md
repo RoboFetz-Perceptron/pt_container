@@ -13,4 +13,5 @@ VSCode devcontainer configuration is available, use ctrl+shift+p to open in cont
 Makefile target `create_container` creates an interactive container from the built image.
 
 ## TODOs
-1. create docker compose service for actual match?
+1. add libgeographic-dev to apt dependency file (for tuw_geometry)
+2. create docker compose service for actual match?
