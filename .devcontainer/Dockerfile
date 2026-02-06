@@ -44,6 +44,9 @@ RUN pip install -e /home/pyModules/edgeTAM
 # build ros2 source code
 RUN colcon build --symlink-install
 
+# TODO: add this to apt dependencies
+RUN apt-get install -y libcanberra-gtk3-module
+
 
 # TODO: get rid of /home/shared by adjusting paths in lines 22/23
 ENV PYTHONPATH="/home/pyModules2"
@@ -65,8 +68,9 @@ RUN usermod -a -G video $USERNAME
 RUN echo '\nsource /opt/ros/jazzy/install/setup.bash' >> /home/$USERNAME/.bashrc
 #RUN echo '\nsource ./ws00/install/setup.bash ./ws01/install/setup.bash ./ws02/install/setup.bash 2> /dev/null' >> /home/$USERNAME/.bashrc # TODO: these need to be absolute paths!
 
-# supress excessive progress bars of edgeTAM
+# supress excessive progress bars of edgeTAM as well as GTK warnings about nonexistant accessibility bus
 ENV TQDM_DISABLE=True
+ENV NO_AT_BRIDGE=1
 
 WORKDIR /home/$USERNAME/projects/robofetz
 CMD ["/bin/bash", "-l"]
