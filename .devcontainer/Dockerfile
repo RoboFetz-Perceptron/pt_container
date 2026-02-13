@@ -36,6 +36,9 @@ RUN pip install --break-system-packages -e /home/$USERNAME/pyModules/edgeTAM
 ENV PYTHONPATH="/home/$USERNAME/pyModules"
 # ENV PYTHONPATH="/home/pyModules:${PYTHONPATH}" # appending more correct, but causes warning bc PYTHONPATH empty
 
+# TODO: move to apt deps
+RUN apt-get update && apt-get install -y nano tmux tmuxinator
+
 # user management
 ARG USER_ID
 ARG GROUP_ID
@@ -51,8 +54,11 @@ RUN usermod -a -G tty $USERNAME
 RUN usermod -a -G video $USERNAME
 
 # automatically source ros2 installation as well as local workspaces (if available)
-RUN echo '\nsource /opt/ros/jazzy/setup.bash' >> /home/$USERNAME/.bashrc
+RUN echo '\nsource /opt/ros/jazzy/setup.bash' >> .bashrc
 #RUN echo '\nsource ./ws00/install/setup.bash ./ws01/install/setup.bash ./ws02/install/setup.bash 2> /dev/null' >> /home/$USERNAME/.bashrc # TODO: these need to be absolute paths!
+
+# set up mouse support in tmux
+RUN echo 'set -g mouse on' >> .tmux.conf
 
 # supress excessive progress bars of edgeTAM as well as GTK warnings about nonexistant accessibility bus
 ENV TQDM_DISABLE=True
