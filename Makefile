@@ -43,4 +43,13 @@ clean-ws02:
 	rm -rf ./ws02/install ./ws02/build  ./ws02/log
 
 
+rtsp_start:
+	docker run --rm -d --name rtsp_stream -v ${BASE_DIR}/fisheye_testing/rtsp-simple-server.yml:/rtsp-simple-server.yml -p 8554:8554 aler9/rtsp-simple-server:v1.3.0
+	ffmpeg -f v4l2 -input_format mjpeg -timestamps abs -video_size 640x480 -i /dev/video0 -c:v libx264 -c:a none -vf format=yuv420p -f rtsp -rtsp_transport tcp rtsp://127.0.0.1:8554/vid
+
+rtsp_stop:
+	pkill ffmpeg || true
+	docker container stop $$(docker ps -q --filter name=rtsp_stream | head -n 1)
+
+
 .PHONY: create_container attach build build-ws00 build-ws01 build-ws02 clean-all clean-ws00 clean-ws01 clean-ws02

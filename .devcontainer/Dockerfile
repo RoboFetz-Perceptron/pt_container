@@ -37,7 +37,8 @@ ENV PYTHONPATH="/home/$USERNAME/pyModules"
 # ENV PYTHONPATH="/home/pyModules:${PYTHONPATH}" # appending more correct, but causes warning bc PYTHONPATH empty
 
 # TODO: move to apt deps
-RUN apt-get update && apt-get install -y nano tmux tmuxinator
+RUN apt-get update && apt-get install -y nano tmux tmuxinator ros-jazzy-usb-cam ros-jazzy-image-proc ros-jazzy-camera-calibration
+RUN apt-get update && apt-get install -y bluez libbluetooth-dev libdbus-1-dev
 
 # user management
 ARG USER_ID
@@ -52,10 +53,16 @@ RUN chmod 0440 /etc/sudoers.d/$USERNAME
 RUN usermod -a -G dialout $USERNAME
 RUN usermod -a -G tty $USERNAME
 RUN usermod -a -G video $USERNAME
+RUN usermod -a -G bluetooth $USERNAME
 
 # automatically source ros2 installation as well as local workspaces (if available)
 RUN echo '\nsource /opt/ros/jazzy/setup.bash' >> .bashrc
 #RUN echo '\nsource ./ws00/install/setup.bash ./ws01/install/setup.bash ./ws02/install/setup.bash 2> /dev/null' >> /home/$USERNAME/.bashrc # TODO: these need to be absolute paths!
+
+# bluetooth passthrough
+RUN rm -rf /var/lib/apt/lists/*
+ENV DBUS_SYSTEM_BUS_ADDRESS="unix:path=/host/run/dbus/system_bus_socket"
+
 
 # set up mouse support in tmux
 RUN echo 'set -g mouse on' >> .tmux.conf

@@ -14,6 +14,9 @@ services:
     privileged: true
     volumes:
       - ..:/home/${USERNAME}/projects/robofetz
+      - /var/run/dbus:/var/run/dbus
+      - /run/dbus:/host/run/dbus
+      - /sys/class/bluetooth:/sys/class/bluetooth
     network_mode: "host"
     environment:
       - DISPLAY=$DISPLAY
