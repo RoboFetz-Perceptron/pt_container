@@ -40,6 +40,12 @@ ENV PYTHONPATH="/home/$USERNAME/pyModules"
 RUN apt-get update && apt-get install -y nano tmux tmuxinator ros-jazzy-usb-cam ros-jazzy-image-proc ros-jazzy-camera-calibration
 RUN apt-get update && apt-get install -y bluez libbluetooth-dev libdbus-1-dev
 
+# TODO: Move up
+# clone EdgeTAM_Streamer (no installation necessary as long as pythonpath is set right)
+COPY ../git_access_token git_access_token
+RUN git clone https://$(cat git_access_token)@github.com/RoboFetz-Perceptron/edgetam_streamer.git /home/$USERNAME/pyModules/edgetam_streamer
+RUN rm git_access_token
+
 # user management
 ARG USER_ID
 ARG GROUP_ID
@@ -56,7 +62,11 @@ RUN usermod -a -G video $USERNAME
 RUN usermod -a -G bluetooth $USERNAME
 
 # automatically source ros2 installation as well as local workspaces (if available)
-RUN echo '\nsource /opt/ros/jazzy/setup.bash' >> .bashrc
+RUN echo 'source /opt/ros/jazzy/setup.bash'              >> .bashrc
+RUN echo 'if [[ "$PWD"  == "$HOME/projects/robofetz" ]]' >> .bashrc
+RUN echo 'then'                                          >> .bashrc
+RUN echo '        source env.local'                      >> .bashrc
+RUN echo 'fi'                                            >> .bashrc
 #RUN echo '\nsource ./ws00/install/setup.bash ./ws01/install/setup.bash ./ws02/install/setup.bash 2> /dev/null' >> /home/$USERNAME/.bashrc # TODO: these need to be absolute paths!
 
 # bluetooth passthrough

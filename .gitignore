@@ -5,3 +5,7 @@ __pycache__/
 ws00/
 ws01/
 ws02/
+fisheye_testing/
+!fisheye_testing/rtsp-simple-server.yaml
+edgetam_streamer/
+git_access_token

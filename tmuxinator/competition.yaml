@@ -1,0 +1,20 @@
+name: competition_blue
+
+windows:
+  - essential:
+      layout: tiled
+      panes: 
+        - vision basics:
+          - ros2 launch pt_vision environment_launch.py camera:=hp_integrated.yaml
+        - enemy/marker tracking:
+          - ros2 launch pt_vision transformer_launch.py show_gui:=True
+        - control:
+          - ros2 run pt_potential_controller controller_node --ros-args --params-file /home/arc/projects/robofetz/ws02/src/pt_potential_controller/config/competition.yaml
+        - interface:
+          - echo "ble_agent goes here"
+        - free terminal:
+  - background:
+      layout: tiled
+      panes:
+        - rviz:
+          - rviz2 #--display-config $PWD/tmuxinator/config.rviz
