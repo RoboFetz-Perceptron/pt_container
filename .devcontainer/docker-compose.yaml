@@ -11,12 +11,18 @@ services:
         USERNAME: ${USERNAME}
         USER_ID: "1000" # set these to own values if there are permission issues, TODO: automate this
         GROUP_ID: "1000"
-    privileged: true
+    #privileged: true # privileged mode grants all capabilities --> device cgroups not needed!
     volumes:
       - ..:/home/${USERNAME}/projects/robofetz
       - /var/run/dbus:/var/run/dbus
       - /run/dbus:/host/run/dbus
       - /sys/class/bluetooth:/sys/class/bluetooth
+      - /dev:/dev # Directly mounting /dev bypasses need for passing through new devices "manually", but capabilities still needed for access
+    device_cgroup_rules:
+    #   - 'c 188:* rmw' # USB serial converters
+    #   - 'c 166:* rmw' # USB modems
+        - 'c 81:* rmw' # video4linux devices
+
     network_mode: "host"
     environment:
       - DISPLAY=$DISPLAY

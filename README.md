@@ -15,3 +15,11 @@ Makefile target `create_container` creates an interactive container from the bui
 ## TODOs
 1. add libgeographic-dev to apt dependency file (for tuw_geometry)
 2. create docker compose service for actual match?
+
+
+### Commands
+
+#### Map through new device to container
+capabilities must be set!
+`docker exec <container id> sudo mknod /dev/video2 c 81 2`
+ownership of device in container must be set afterwards
