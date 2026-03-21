@@ -11,7 +11,7 @@ services:
         USERNAME: ${USERNAME}
         USER_ID: "1000" # set these to own values if there are permission issues, TODO: automate this
         GROUP_ID: "1000"
-    #privileged: true # privileged mode grants all capabilities --> device cgroups not needed!
+    privileged: true # needed for BLE (also grants lots of capabilities --> device cgroups technically not needed)
     volumes:
       - ..:/home/${USERNAME}/projects/robofetz
       - /var/run/dbus:/var/run/dbus
