@@ -1,0 +1,28 @@
+name: competition
+
+windows:
+  - essential:
+      layout: tiled
+      panes:
+        - vision basics:
+          - ros2 launch pt_vision camera_launch.py camera:=arducam.yaml #camera:=jakob_cam.yaml
+          #- ros2 launch pt_vision video_launch.py
+        - enemy/marker tracking:
+          - ros2 launch pt_vision tracker_launch.py show_gui:=False
+        - behavior and control:
+          - ros2 launch pt_behavior behavior_launch.py controller_config_path:=/home/arc/projects/robofetz/ws02/src/pt_potential_controller/config/competition_cl.yaml
+        - GUI:
+          - ros2 run pt_behavior perceptron_gui.py --ros-args -p behavior_tree_name:="BasicAttackTree"
+          #- "echo \"ros2 action send_goal /bt_execution btcpp_ros2_interfaces/action/ExecuteTree \"{target_tree: 'CompetitionTree'}\" --feedback\""
+          #- "ros2 action send_goal /bt_execution btcpp_ros2_interfaces/action/ExecuteTree \"{target_tree: 'CompetitionTree'}\" --feedback"
+          #- ros2 run pt_vision image_projector_gui.py --ros-args -r /image_rect:=/arena_cam/image_rect -r /camera_info:=/arena_cam/camera_info
+        - Control:
+          - ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r /cmd_vel:=/perceptron/cmd_vel
+        # - CLI:
+          # - ros2 param set /perceptron/perceptron pid_kp_x1000
+          # - ros2 service call /perceptron/configure_esc std_srvs/Trigger
+  - background:
+      layout: tiled
+      panes:
+        - rviz:
+          - rviz2 #--display-config $PWD/tmuxinator/config.rviz

@@ -51,5 +51,9 @@ rtsp_stop:
 	pkill ffmpeg || true
 	docker container stop $$(docker ps -q --filter name=rtsp_stream | head -n 1)
 
+access_point:
+	nmcli d wifi hotspot ifname wlo1 ssid PERCEPTRON password WunderFlunder
+	nmcli dev wifi show-password
+
 
 .PHONY: create_container attach build build-ws00 build-ws01 build-ws02 clean-all clean-ws00 clean-ws01 clean-ws02
