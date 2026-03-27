@@ -81,5 +81,8 @@ RUN echo 'set -g mouse on' >> .tmux.conf
 ENV TQDM_DISABLE=True
 ENV NO_AT_BRIDGE=1
 
+# TODO: IMPLEMENT THIS FIX
+# https://github.com/facebookresearch/EdgeTAM/issues/15
+
 WORKDIR /home/$USERNAME/projects/robofetz
 CMD ["/bin/bash", "-l"]
