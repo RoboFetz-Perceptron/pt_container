@@ -2,10 +2,9 @@
 .idea/
 .vscode
 __pycache__/
-ws0*/build
-ws0*/install
-ws0*/log
-ws00/src/ros2.repos
+ws00/
+ws01/
+ws02/
 fisheye_testing/
 edgetam_streamer/
 git_access_token
