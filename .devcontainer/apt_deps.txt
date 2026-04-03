@@ -7,10 +7,11 @@ wget
 git
 git-lfs
 sudo
+nano
+tmux
+tmuxinator
 openssh-client
 build-essential
-ros-dev-tools
-ros-jazzy-desktop
 python3
 python3-flake8-blind-except
 python3-flake8-class-newline
@@ -24,3 +25,13 @@ python3-pytest-repeat
 python3-pytest-rerunfailures
 python3-pytest-runner
 python3-pytest-timeout
+ros-dev-tools
+ros-jazzy-desktop
+ros-jazzy-usb-cam
+ros-jazzy-image-proc
+ros-jazzy-camera-calibration
+ros-jazzy-behaviortree-cpp
+ros-jazzy-generate-parameter-library
+bluez
+libbluetooth-dev
+libdbus-1-dev

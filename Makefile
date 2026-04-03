@@ -1,13 +1,35 @@
-SHELL := /bin/bash # needed for source built-in
+SHELL := /bin/bash # bash needed for "source" built-in
 BASE_DIR = $(shell pwd)
 BUILD_TYPE = Debug
+
+# Host targets:
 
 create_container:
 	make -C .devcontainer run
 
-# TODO: automatically source ros packages in workspace
 attach:
 	make -C .devcontainer attach
+
+rtsp_start:
+	docker run --rm -d --name rtsp_stream -v ${BASE_DIR}/fisheye_testing/rtsp-simple-server.yml:/rtsp-simple-server.yml -p 8554:8554 aler9/rtsp-simple-server:v1.3.0
+	ffmpeg -f v4l2 -input_format yuyv422 -timestamps abs -video_size 1920x1080 -i /dev/video2 -c:v libx264 -c:a none -vf format=yuv420p -f rtsp -rtsp_transport tcp rtsp://127.0.0.1:8554/vid
+
+rtsp_stop:
+	pkill ffmpeg || true
+	docker container stop $$(docker ps -q --filter name=rtsp_stream | head -n 1)
+
+access_point:
+	nmcli d wifi hotspot ifname wlo1 ssid PERCEPTRON password WunderFlunder
+	nmcli dev wifi show-password
+
+bluetooth-clear:
+	for device in $$(bt-device -l | grep -o "[[:xdigit:]:]\{11,17\}"); do \
+		echo removing bluetooth device: $$device; \
+		bt-device -r $$device; \
+	done
+
+
+# Container targets:
 
 build: build-ws00 build-ws01 build-ws02
 
@@ -41,19 +63,6 @@ clean-ws01:
 
 clean-ws02:
 	rm -rf ./ws02/install ./ws02/build  ./ws02/log
-
-
-rtsp_start:
-	docker run --rm -d --name rtsp_stream -v ${BASE_DIR}/fisheye_testing/rtsp-simple-server.yml:/rtsp-simple-server.yml -p 8554:8554 aler9/rtsp-simple-server:v1.3.0
-	ffmpeg -f v4l2 -input_format yuyv422 -timestamps abs -video_size 1920x1080 -i /dev/video2 -c:v libx264 -c:a none -vf format=yuv420p -f rtsp -rtsp_transport tcp rtsp://127.0.0.1:8554/vid
-
-rtsp_stop:
-	pkill ffmpeg || true
-	docker container stop $$(docker ps -q --filter name=rtsp_stream | head -n 1)
-
-access_point:
-	nmcli d wifi hotspot ifname wlo1 ssid PERCEPTRON password WunderFlunder
-	nmcli dev wifi show-password
 
 
 .PHONY: create_container attach build build-ws00 build-ws01 build-ws02 clean-all clean-ws00 clean-ws01 clean-ws02

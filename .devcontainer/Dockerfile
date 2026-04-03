@@ -34,18 +34,14 @@ RUN rm apt_deps.txt pip_deps.txt
 RUN git clone https://github.com/facebookresearch/EdgeTAM.git /home/$USERNAME/pyModules/edgeTAM
 RUN pip install --break-system-packages -e /home/$USERNAME/pyModules/edgeTAM
 ENV PYTHONPATH="/home/$USERNAME/pyModules"
-# ENV PYTHONPATH="/home/pyModules:${PYTHONPATH}" # appending more correct, but causes warning bc PYTHONPATH empty
+# ENV PYTHONPATH="/home/pyModules:${PYTHONPATH}" # appending is more correct, but causes warning bcs PYTHONPATH empty
 
-# TODO: move to apt deps
-RUN apt-get update && apt-get install -y nano tmux tmuxinator ros-jazzy-usb-cam ros-jazzy-image-proc ros-jazzy-camera-calibration
-RUN apt-get update && apt-get install -y bluez libbluetooth-dev libdbus-1-dev
-RUN apt-get update && apt-get install -y ros-jazzy-behaviortree-cpp ros-jazzy-generate-parameter-library
+# fix obvious crash in edgeTAM because Meta cant be bothered to do it
+RUN sed -i 's/self.latents_2d.unsqueeze(0).expand(B, -1, -1).view(-1, 1, C)/self.latents_2d.unsqueeze(0).expand(B, -1, -1).contiguous().view(-1, 1, C)/' \
+            /home/$USERNAME/pyModules/edgeTAM/sam2/modeling/perceiver.py
 
-# TODO: Move up
 # clone EdgeTAM_Streamer (no installation necessary as long as pythonpath is set right)
-COPY ../git_access_token git_access_token
-RUN git clone https://$(cat git_access_token)@github.com/RoboFetz-Perceptron/edgetam_streamer.git /home/$USERNAME/pyModules/edgetam_streamer
-RUN rm git_access_token
+RUN git clone https://github.com/RoboFetz-Perceptron/edgetam_streamer.git /home/$USERNAME/pyModules/edgetam_streamer
 
 # user management
 ARG USER_ID
@@ -80,9 +76,6 @@ RUN echo 'set -g mouse on' >> .tmux.conf
 # supress excessive progress bars of edgeTAM as well as GTK warnings about nonexistant accessibility bus
 ENV TQDM_DISABLE=True
 ENV NO_AT_BRIDGE=1
-
-# TODO: IMPLEMENT THIS FIX
-# https://github.com/facebookresearch/EdgeTAM/issues/15
 
 WORKDIR /home/$USERNAME/projects/robofetz
 CMD ["/bin/bash", "-l"]
