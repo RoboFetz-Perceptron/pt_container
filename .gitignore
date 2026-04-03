@@ -2,13 +2,10 @@
 .idea/
 .vscode
 __pycache__/
-ws00/
-ws01/
-ws02/
-!ws00/src
-!ws01/src
-!ws02/src
+ws0*/build
+ws0*/install
+ws0*/log
+ws00/src/ros2.repos
 fisheye_testing/
-!fisheye_testing/rtsp-simple-server.yaml
 edgetam_streamer/
 git_access_token
