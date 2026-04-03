@@ -5,6 +5,9 @@ __pycache__/
 ws00/
 ws01/
 ws02/
+!ws00/src
+!ws01/src
+!ws02/src
 fisheye_testing/
 !fisheye_testing/rtsp-simple-server.yaml
 edgetam_streamer/

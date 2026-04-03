@@ -1,29 +1,29 @@
 [submodule "behaviortree_ros2"]
-	path = ws00/behaviortree_ros2
+	path = ws00/src/behaviortree_ros2
 	url = https://github.com/BehaviorTree/BehaviorTree.ROS2
 [submodule "micro_ros_setup"]
-	path = ws00/micro_ros_setup
+	path = ws00/src/micro_ros_setup
 	url = https://github.com/micro-ROS/micro_ros_setup
 
 [submodule "pt_msgs"]
-	path = ws01/pt_msgs
+	path = ws01/src/pt_msgs
 	url = https://github.com/RoboFetz-Perceptron/pt_msgs
 [submodule "ros_aruco_opencv"]
-	path = ws01/ros_aruco_opencv
+	path = ws01/src/ros_aruco_opencv
 	url = https://github.com/RoboFetz-Perceptron/ros_aruco_opencv
 [submodule "tuw_geometry"]
-	path = ws01/tuw_geometry
+	path = ws01/src/tuw_geometry
 	url = https://github.com/tuw-robotics/tuw_geometry/tree/ros2
 
 [submodule "micro_ros_agent_ble"]
-	path = ws02/micro_ros_agent_ble
+	path = ws02/src/micro_ros_agent_ble
 	url = https://github.com/RoboFetz-Perceptron/micro_ros_agent_ble
 [submodule "pt_behavior"]
-	path = ws02/pt_behavior
+	path = ws02/src/pt_behavior
 	url = https://github.com/RoboFetz-Perceptron/pt_behavior
 [submodule "pt_potential_controller"]
-	path = ws02/pt_potential_controller
+	path = ws02/src/pt_potential_controller
 	url = https://github.com/RoboFetz-Perceptron/pt_potential_controller
 [submodule "pt_vision"]
-	path = ws02/pt_vision
+	path = ws02/src/pt_vision
 	url = https://github.com/RoboFetz-Perceptron/pt_vision

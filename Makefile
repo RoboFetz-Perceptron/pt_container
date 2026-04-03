@@ -11,12 +11,14 @@ attach:
 	make -C .devcontainer attach
 
 rtsp_start:
-	docker run --rm -d --name rtsp_stream -v ${BASE_DIR}/fisheye_testing/rtsp-simple-server.yml:/rtsp-simple-server.yml -p 8554:8554 aler9/rtsp-simple-server:v1.3.0
+	printf "protocols: [tcp, udp]\npaths:\n  all:\n    source: publisher\n" > rtsp_params
+	docker run -d --rm --name rtsp_stream -v ${BASE_DIR}/rtsp_params:/rtsp-simple-server.yml -p 8554:8554 aler9/rtsp-simple-server:v1.3.0
 	ffmpeg -f v4l2 -input_format yuyv422 -timestamps abs -video_size 1920x1080 -i /dev/video2 -c:v libx264 -c:a none -vf format=yuv420p -f rtsp -rtsp_transport tcp rtsp://127.0.0.1:8554/vid
 
 rtsp_stop:
 	pkill ffmpeg || true
 	docker container stop $$(docker ps -q --filter name=rtsp_stream | head -n 1)
+	rm rtsp_params
 
 access_point:
 	nmcli d wifi hotspot ifname wlo1 ssid PERCEPTRON password WunderFlunder
