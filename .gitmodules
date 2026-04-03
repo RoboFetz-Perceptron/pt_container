@@ -10,14 +10,17 @@
 [submodule "ws01/src/pt_msgs"]
 	path = ws01/src/pt_msgs
 	url = git@github.com:RoboFetz-Perceptron/pt_msgs.git
+    branch = main
 
 [submodule "ws01/src/ros_aruco_opencv"]
 	path = ws01/src/ros_aruco_opencv
 	url = https://github.com/RoboFetz-Perceptron/ros_aruco_opencv
+    branch = ros2
 
 [submodule "tuw_geometry"]
 	path = ws01/src/tuw_geometry
 	url = https://github.com/tuw-robotics/tuw_geometry/tree/ros2
+    branch = ros2
 
 
 [submodule "micro_ros_agent_ble"]
