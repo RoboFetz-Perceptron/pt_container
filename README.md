@@ -13,3 +13,7 @@ VSCode devcontainer configuration is available, use ctrl+shift+p to open in cont
 
 ### Standalone
 Makefile target `create_container` creates an interactive container from the built image.
+
+## License
+This repository is licensed under the BSD 3-clause license, in compliance with the NVIDIA Deep Learning Container License.
+Modules referenced in this repository may be subject to different licenses.
