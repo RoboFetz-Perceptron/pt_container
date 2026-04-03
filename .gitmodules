@@ -11,7 +11,7 @@
 	path = ws01/src/pt_msgs
 	url = git@github.com:RoboFetz-Perceptron/pt_msgs.git
 
-[submodule "ros_aruco_opencv"]
+[submodule "ws01/src/ros_aruco_opencv"]
 	path = ws01/src/ros_aruco_opencv
 	url = https://github.com/RoboFetz-Perceptron/ros_aruco_opencv
 
