@@ -1,0 +1,28 @@
+[submodule "00_deps/src/tuw_geometry"]
+	path = 00_deps/src/tuw_geometry
+	url = https://github.com/tuw-robotics/tuw_geometry
+	branch = ros2
+[submodule "00_deps/src/pt_msgs"]
+	path = 00_deps/src/pt_msgs
+	url = https://github.com/RoboFetz-Perceptron/pt_msgs
+	branch = main
+[submodule "01_sense/src/ros_aruco_opencv"]
+	path = 01_sense/src/ros_aruco_opencv
+	url = https://github.com/RoboFetz-Perceptron/ros_aruco_opencv
+	branch = ros2
+[submodule "01_sense/src/pt_vision"]
+	path = 01_sense/src/pt_vision
+	url = https://github.com/RoboFetz-Perceptron/pt_vision
+	branch = main
+[submodule "02_plan/src/pt_behavior"]
+	path = 02_plan/src/pt_behavior
+	url = https://github.com/RoboFetz-Perceptron/pt_behavior
+	branch = main
+[submodule "02_plan/src/pt_potential_controller"]
+	path = 02_plan/src/pt_potential_controller
+	url = https://github.com/RoboFetz-Perceptron/pt_potential_controller
+	branch = main
+[submodule "03_act/src/micro_ros_agent_ble"]
+	path = 03_act/src/micro_ros_agent_ble
+	url = https://github.com/RoboFetz-Perceptron/micro_ros_agent_ble
+	branch = main

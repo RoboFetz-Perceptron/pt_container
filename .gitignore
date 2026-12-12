@@ -2,10 +2,10 @@
 .idea/
 .vscode
 __pycache__/
-00_deps/
-01_sense/
-02_plan/
-03_act/
+#00_deps/
+#01_sense/
+#02_plan/
+#03_act/
 fisheye_testing/
 edgetam_streamer/
 git_access_token
