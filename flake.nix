@@ -20,15 +20,16 @@
         };
       in {
         devShells.default = pkgs.mkShell {
-          name = "Example ROS project";
+          name = "Robofetz Devshell";
           packages = [
 
             # system packages
-            pkgs.bluez
+            pkgs.gnumake
             pkgs.tmux
             pkgs.tmuxinator
             pkgs.yaml-cpp
             pkgs.boost
+            pkgs.bluez
 
             # python packages
             (pkgs.python314.withPackages (p:
@@ -48,6 +49,7 @@
               paths = [
                 ros-core
                 rviz2
+                #rqt
                 behaviortree-cpp
               ];
             })
@@ -55,6 +57,8 @@
           shellHook = ''
             # add path to *directory of* nvidia GPU driver on host system (needed for non-nixOS systems)
             LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu/:$LD_LIBRARY_PATH
+
+            source .envrc
           '';
         };
       });
