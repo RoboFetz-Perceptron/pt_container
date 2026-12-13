@@ -1,7 +1,7 @@
 [submodule "00_deps/src/tuw_geometry"]
 	path = 00_deps/src/tuw_geometry
 	url = https://github.com/tuw-robotics/tuw_geometry
-	branch = ros2
+	branch = lyrical
 [submodule "00_deps/src/pt_msgs"]
 	path = 00_deps/src/pt_msgs
 	url = https://github.com/RoboFetz-Perceptron/pt_msgs
