@@ -1,28 +1,37 @@
+
 [submodule "00_deps/src/tuw_geometry"]
 	path = 00_deps/src/tuw_geometry
-	url = https://github.com/tuw-robotics/tuw_geometry
+	url = git@github.com:tuw-robotics/tuw_geometry.git
 	branch = lyrical
 [submodule "00_deps/src/pt_msgs"]
 	path = 00_deps/src/pt_msgs
-	url = https://github.com/RoboFetz-Perceptron/pt_msgs
+	url = git@github.com:RoboFetz-Perceptron/pt_msgs.git
 	branch = main
+[submodule "00_deps/src/behaviortree_ros"]
+	path = 00_deps/src/behaviortree_ros
+	url = git@github.com:BehaviorTree/BehaviorTree.ROS2.git
+	branch = humble
+[submodule "00_deps/src/micro_ros_agent"]
+	path = 00_deps/src/micro_ros_agent
+	url = git@github.com:Geibinger/micro-ROS-Agent.git
+	branch = lyrical
 [submodule "01_sense/src/ros_aruco_opencv"]
 	path = 01_sense/src/ros_aruco_opencv
-	url = https://github.com/RoboFetz-Perceptron/ros_aruco_opencv
+	url = git@github.com:RoboFetz-Perceptron/ros_aruco_opencv.git
 	branch = ros2
 [submodule "01_sense/src/pt_vision"]
 	path = 01_sense/src/pt_vision
-	url = https://github.com/RoboFetz-Perceptron/pt_vision
+	url = git@github.com:RoboFetz-Perceptron/pt_vision.git
 	branch = main
 [submodule "02_plan/src/pt_behavior"]
 	path = 02_plan/src/pt_behavior
-	url = https://github.com/RoboFetz-Perceptron/pt_behavior
+	url = git@github.com:RoboFetz-Perceptron/pt_behavior.git
 	branch = main
 [submodule "02_plan/src/pt_potential_controller"]
 	path = 02_plan/src/pt_potential_controller
-	url = https://github.com/RoboFetz-Perceptron/pt_potential_controller
+	url = git@github.com:RoboFetz-Perceptron/pt_potential_controller.git
 	branch = main
 [submodule "03_act/src/micro_ros_agent_ble"]
 	path = 03_act/src/micro_ros_agent_ble
-	url = https://github.com/RoboFetz-Perceptron/micro_ros_agent_ble
+	url = git@github.com:RoboFetz-Perceptron/micro_ros_agent_ble.git
 	branch = main

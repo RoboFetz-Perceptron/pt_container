@@ -1,0 +1,3 @@
+{
+  buildWithCudaSupport = true;
+}

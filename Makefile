@@ -68,13 +68,12 @@ build: $(NAMED_BUILD_TARGETS)
 define BUILD_TEMPLATE
 build-$1: inside_devshell
 	@cd ${PROJECT_ROOT}/$2; \
-	source /opt/ros/${ROS_DISTRO}/setup.bash; \
 	for SOURCE_WS in $(value WS_LIST); do \
 	    test $$$$SOURCE_WS == $2 && break; \
         source ${PROJECT_ROOT}/$$$${SOURCE_WS}/install/setup.bash; \
 	done; \
 	colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=${BUILD_TYPE} -DCMAKE_EXPORT_COMPILE_COMMANDS=ON; \
-	python3 ${PROJECT_ROOT}/.devcontainer/merge_compile_commands.py $2
+	python3 ${PROJECT_ROOT}/merge_compile_commands.py $2
 endef
 
 # Instantiate templates
